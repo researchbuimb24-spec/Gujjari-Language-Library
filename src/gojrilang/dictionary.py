@@ -52,12 +52,12 @@ class ExampleSentence:
         if not data:
             return None
         return cls(
-            text=data.get("text", ""),
+            text=data.get("text") or data.get("sentence_gojri") or "",
             translation_en=data.get("translation_en", ""),
             translation_hi=data.get("translation_hi", ""),
             translation_ur=data.get("translation_ur", ""),
-            text_devanagari=data.get("text_devanagari"),
-            text_roman=data.get("text_roman"),
+            text_devanagari=data.get("text_devanagari") or data.get("sentence_devanagari"),
+            text_roman=data.get("text_roman") or data.get("sentence_roman"),
         )
 
 
@@ -94,6 +94,22 @@ class DictionaryEntry:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> DictionaryEntry:
+        raw_ex = data.get("example_sentence")
+        if not raw_ex:
+            ex_list = data.get("example_sentences")
+            if isinstance(ex_list, list) and ex_list:
+                raw_ex = ex_list[0]
+
+        raw_defs = data.get("definitions", [])
+        if isinstance(raw_defs, dict):
+            defs = [str(v) for v in raw_defs.values() if v]
+        elif isinstance(raw_defs, list):
+            defs = [str(v) for v in raw_defs if v]
+        else:
+            defs = []
+
+        pron = data.get("pronunciation") or data.get("phonetic") or {}
+
         return cls(
             id=data["id"],
             word=data["word"],
@@ -108,12 +124,12 @@ class DictionaryEntry:
             gender=data.get("gender"),
             word_devanagari=data.get("word_devanagari"),
             word_roman=data.get("word_roman"),
-            example_sentence=ExampleSentence.from_dict(data.get("example_sentence")),
+            example_sentence=ExampleSentence.from_dict(raw_ex),
             notes=data.get("notes"),
             alternative_spellings=data.get("alternative_spellings", []),
-            definitions=data.get("definitions", []),
+            definitions=defs,
             contextual_usage=data.get("contextual_usage"),
-            pronunciation=data.get("pronunciation", {}),
+            pronunciation=pron,
             synonyms=data.get("synonyms", []),
             antonyms=data.get("antonyms", []),
             related_terms=data.get("related_terms", []),
@@ -156,14 +172,26 @@ def lookup(
 
     Args:
         word: The word or lemma to look up.
-        script: Optional script constraint.
+        script: Optional script constraint ('perso-arabic', 'devanagari', 'roman'/'latin').
         dialect: Optional dialect constraint.
 
     Returns:
         The matched DictionaryEntry, or None if not found.
     """
     matches = lookup_all(word, dialect=dialect)
-    return matches[0] if matches else None
+    if not matches:
+        return None
+    if script:
+        s_clean = script.strip().lower()
+        target_script = "latin" if s_clean in ("roman", "latin") else s_clean
+        filtered = [
+            m for m in matches
+            if m.script.lower() == target_script
+            or (target_script == "devanagari" and (m.word_devanagari or any(detect_script(a) == "devanagari" for a in m.alternative_spellings)))
+            or (target_script == "latin" and (m.word_roman or any(detect_script(a) == "latin" for a in m.alternative_spellings)))
+        ]
+        return filtered[0] if filtered else None
+    return matches[0]
 
 
 def lookup_all(

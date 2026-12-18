@@ -8,9 +8,10 @@ Devanagari, and Academic Roman writing standards.
 from __future__ import annotations
 
 import unicodedata
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple, Union
 
 from gojrilang.normalize import (
+    UnicodeForm,
     detect_script as _detect_script,
     normalize as _normalize,
     normalize_for_search,
@@ -33,16 +34,25 @@ def detect_script(text: str) -> str:
 
 def normalize(
     text: str,
-    form: str = "NFC",
+    form: UnicodeForm = "NFC",
     strip_extra_whitespace: bool = True,
     preserve_original: bool = False,
-) -> str:
+    remove_diacritics: bool = False,
+) -> Union[str, Tuple[str, str]]:
     """Normalize Gojri text with Unicode standardization and optional whitespace cleanup."""
+    if not strip_extra_whitespace:
+        valid = ("NFC", "NFD", "NFKC", "NFKD")
+        uform = form if form in valid else "NFC"
+        norm_text = unicodedata.normalize(uform, text) if text else ""
+        if remove_diacritics and norm_text:
+            norm_text = _strip_diacritics(norm_text)
+        return (norm_text, text) if preserve_original else norm_text
+
     return _normalize(
         text,
-        form=form,
-        strip_extra_whitespace=strip_extra_whitespace,
+        remove_diacritics=remove_diacritics,
         preserve_original=preserve_original,
+        normalize_unicode=form,
     )
 
 

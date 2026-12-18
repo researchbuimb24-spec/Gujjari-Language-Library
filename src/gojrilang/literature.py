@@ -77,7 +77,7 @@ def get_literature_overview() -> LiteratureOverview:
     )
 
 
-def search_all_literature(query: str) -> Dict[str, List[Any]]:
+def search_all_literature(query: str) -> Dict[str, Any]:
     """Search across books, epics, poetry, and folktales simultaneously."""
     book_matches = [b.to_dict() for b in search_books(query)]
     epic_matches = search_epics(query)

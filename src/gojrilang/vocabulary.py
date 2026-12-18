@@ -68,13 +68,17 @@ def classify_word(word: str) -> Dict[str, Any]:
 
     from gojrilang.morphology import analyze_word
     analysis = analyze_word(clean)
-    if analysis.is_inflected:
+    if analysis.affixes:
         return {
             "word": clean,
             "status": "inflected_form",
-            "root": analysis.root,
-            "category": analysis.category,
-            "affixes": analysis.affixes_found,
+            "lemma": analysis.lemma,
+            "root": analysis.stem,
+            "pos": analysis.pos,
+            "gender": analysis.gender,
+            "number": analysis.number,
+            "case": analysis.case,
+            "affixes": analysis.affixes,
             "is_inflected": True,
         }
 

@@ -675,9 +675,12 @@ def cmd_epics_search(args: argparse.Namespace) -> int:
     else:
         print(f"\nFound {len(results)} match(es) in Gojri epics for '{args.query}':\n")
         for idx, r in enumerate(results, 1):
-            print(f"{idx}. [{r['epic_id']} / {r['section_id']} / Ch.{r['chapter_num']} V.{r['verse_num']}]")
-            print(f"   Match: {r['matched_field']}")
-            print(f"   Text:  {r['snippet']}\n")
+            verse = r.get("verse", {})
+            print(f"{idx}. [{r['epic_id']} / {r['section_id']} / Ch.{r['chapter_num']} V.{r['verse_num']}] {r.get('chapter_title', '')}")
+            if verse.get("text_perso_arabic"):
+                print(f"   Gojri: {verse['text_perso_arabic']}")
+            if verse.get("translation_en"):
+                print(f"   EN:    {verse['translation_en']}\n")
     return 0
 
 

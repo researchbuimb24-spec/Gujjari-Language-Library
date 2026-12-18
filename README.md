@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python: 3.8+](https://img.shields.io/badge/Python-3.8%2B-brightgreen.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-206%20passed-success.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-218%20passed-success.svg)](tests/)
 [![Version](https://img.shields.io/badge/Version-0.3.0-orange.svg)](pyproject.toml)
 
 > **"GojriLang — Preserving Words. Protecting Heritage. Connecting Generations."**
@@ -17,27 +17,25 @@ Gojri is an ancient Indo-Aryan language spoken by the Gujjar and Bakerwal pastor
 
 ## Table of Contents
 
-- [Language & Dialect Scope](#language--dialect-scope)
 - [Key Features & Implementation Status](#key-features--implementation-status)
 - [Installation](#installation)
 - [Quick-Start Guide](#quick-start-guide)
   - [Unified Object-Oriented Interface (`Gojri`)](#unified-object-oriented-interface-gojri)
   - [Classical Functional API](#classical-functional-api)
-- [Subsystem Architecture & Capabilities](#subsystem-architecture--capabilities)
-  - [1. Epics Subsystem (Ramayana & Mahabharata)](#1-epics-subsystem-ramayana--mahabharata)
-  - [2. Songs & Musicological Archive](#2-songs--musicological-archive)
-  - [3. Poetry & Folktale Dastans](#3-poetry--folktale-dastans)
-  - [4. Computational Linguistics & NLP Toolkit](#4-computational-linguistics--nlp-toolkit)
-  - [5. Corpus Analytics & Concordances](#5-corpus-analytics--concordances)
-  - [6. Multi-Stage Verification & Contributor Engine](#6-multi-stage-verification--contributor-engine)
-  - [7. Multilingual Lexicon & Scalable SQLite Storage](#7-multilingual-lexicon--scalable-sqlite-storage)
-  - [8. Grammar & Morphology](#8-grammar--morphology)
-  - [9. Multiscript Transliteration & Romanization](#9-multiscript-transliteration--romanization)
-- [Command-Line Interface (`gojri` / `gojrilang`)](#command-line-interface-gojri--gojrilang)
+- [API Reference](#api-reference)
+  - [1. Multilingual Dictionary & Search](#1-multilingual-dictionary--search)
+  - [4. Grammar Rules & Sentence Diagnostics](#4-grammar-rules--sentence-diagnostics)
+  - [5. Morphology, Lemmatization & Paradigm Generation](#5-morphology-lemmatization--paradigm-generation)
+  - [7. Literature & Historical Corpus Collection](#7-literature--historical-corpus-collection-epics-songbooks--texts)
+  - [13. Scalable Indexed Lexicon Storage (SQLite & FTS5)](#13-scalable-indexed-lexicon-storage-sqlite--fts5)
+  - [14. Epics, Songs, Poetry, Folktales, Folklore & Historical Knowledge](#14-epics-songs-poetry-folktales-folklore--historical-knowledge)
+  - [15. Computational NLP, Corpus Analytics & Universal Search](#15-computational-nlp-corpus-analytics--universal-search)
+  - [16. Verification Workflow, Contributors & Audio Metadata](#16-verification-workflow-contributors--audio-metadata)
+- [Command-Line Interface (`gojri`)](#command-line-interface-gojri)
 - [Supported Scripts & Orthographic Standards](#supported-scripts--orthographic-standards)
 - [Linguistic Evidence & Scholarly Sources](#linguistic-evidence--scholarly-sources)
-- [Contributing](#contributing)
 - [Testing](#testing)
+- [Roadmap & Current Limitations](#roadmap--current-limitations)
 - [License](#license)
 
 ---
@@ -46,35 +44,29 @@ Gojri is an ancient Indo-Aryan language spoken by the Gujjar and Bakerwal pastor
 
 | Feature / Subsystem | Description | Status |
 | :--- | :--- | :--- |
-| **Unified Facade (`Gojri`)** | Complete object-oriented facade (`from gojrilang import Gojri`) with 13 sub-namespaces | **Implemented** |
-| **Epic Traditions** | Gojri Ramayana (7 Kandas) and Mahabharata (5 Parvas) with verse multiscript & cultural notes | **Implemented** |
-| **Music & Songs Archive** | 8 genres (Chhaint, Mahya, Singran Ka Geet, Bait, Lori, Dholak, Baranmah, Gwali) with instruments & raga | **Implemented** |
-| **Poetry & Folktales** | Classical forms (Si-Harfi, Kafi, Bait) and dastans (Sohni Mahiwal, Charwaho te Sher, Roop Basant) | **Implemented** |
-| **Computational NLP** | Multiscript tokenization, sentence segmentation, POS tagging, spell check, language ID, stemmer | **Implemented** |
+| **Unified Facade (`Gojri`)** | Object-oriented facade (`from gojrilang import Gojri`) exposing 13 sub-namespaces | **Implemented** |
+| **Multilingual Lexicon** | 225 verified headwords with EN/HI/UR glosses, POS tags, fuzzy/prefix search, and alternate schemas | **Implemented** |
+| **Vocabulary Classification** | Headword vs. inflected form classifier (`classify_word`), headword listing, and domain summary | **Implemented** |
+| **Scalable SQLite / FTS5 (`GojriLexiconDB`)** | Indexed SQLite backend with external-content FTS5 triggers & CSV import (tested to 100k records) | **Implemented** |
+| **Grammar Knowledge Base** | 20 documented rules across 13 categories, educational explanations, and rule-guided sentence diagnostics | **Implemented** |
+| **Morphology & Lemmatizer** | Affix detection, canonical lemmatization, and documented noun/verb paradigm generation | **Implemented** |
+| **Dialect Engine** | 4 regional profiles (`jk_poonchi`, `western_hazara`, `himachal`, `southern_rajasthani`) & comparison | **Implemented** |
+| **Multiscript & Transliteration** | Bidirectional conversion across Perso-Arabic, Devanagari, and Roman; NFC/NFD normalization & RTL checks | **Implemented** |
+| **Literature & Books Corpus** | 10 curated Gojri literature collections (25 pages) with page reader and cross-book search | **Implemented** |
+| **Epic Collections (`epics`)** | Gojri Ramayana (7 Kandas, 10 verses) and Mahabharata (5 Parvas, 5 verses) curated passage archive | **Partial / Scaffolding** |
+| **Music & Songs Archive** | 8 traditional songs across 8 genres (Chhaint, Mahya, Singran, Bait, Lori, Dholak, Baranmah, Gwali) | **Implemented** |
+| **Poetry & Folktales** | 3 classical poems (Bait, Dohra, Nazm) and 3 dastans/folktales (*Sohni Mahiwal*, *Charwaho*, *Roop Basant*) | **Implemented** |
+| **Folklore, Proverbs & Culture** | 33 cultural items (12 proverbs, 10 pastoral terms, 7 songs, 4 folklore), riddles (*Pahaṇḍi*), & customs | **Implemented** |
+| **Historical Knowledge** | Curated documentation of mountain passes/places (3) and Gujjar ancestral clans (6) | **Implemented** |
+| **Computational NLP** | Multiscript tokenizer, sentence splitter, baseline POS tagger, n-grams, spell check, similarity, lang ID, stemmer | **Implemented** |
 | **Corpus Analytics** | Quantitative metrics (TTR, hapax legomena, frequency distribution) and KWIC concordances | **Implemented** |
-| **Verification Engine** | 5-stage community verification lifecycle with role-based permissions and immutable audit trail | **Implemented** |
-| **Multilingual Lexicon** | Evidence-based dictionary with English, Hindi, Urdu glosses, fuzzy search, and FTS5 SQLite backend | **Implemented** |
-| **Dialect Engine** | Regional profiles (`jk_poonchi`, `western_hazara`, `himachal`, `southern_rajasthani`) and comparison | **Implemented** |
-| **Grammar & Morphology** | 20 documented linguistic rules, sentence diagnostics, affix analyzer, and paradigm generator | **Implemented** |
-| **Multiscript Engine** | Transliteration between Perso-Arabic, Devanagari, and Academic Roman, diacritic normalization | **Implemented** |
-| **Numerical System** | 0–100 cardinal numbers, parsing, and gendered ordinals across 3 scripts | **Implemented** |
-| **Dual CLI** | Dual `gojri` and `gojrilang` entry points with subcommands for all 28 modules | **Implemented** |
-| **Multilingual Lexicon** | Verified dictionary with English, Hindi, and Urdu glosses, POS tags, and attested sentences | **Implemented** |
-| **Fuzzy & Multi-Field Search** | Levenshtein-distance fuzzy matching, prefix lookup, and multi-lingual gloss search | **Implemented** |
-| **Dialect Engine** | Regional linguistic profiles (`jk_poonchi`, `western_hazara`, etc.) and variant comparison | **Implemented** |
-| **Literature Corpus** | Public domain and open-access texts (Grierson 1908, Sharma 1982, Losey 2002) with page reader | **Implemented** |
-| **Numerical System** | 0–100 cardinal numbers, parsing, and gendered ordinals (*pehlo/pehlī*) across 3 scripts | **Implemented** |
-| **Phonetics & Audio** | IPA phonetics, syllable segmentation, tonal analysis, and audio provenance references | **Implemented** |
-| **Text Normalization** | Unicode NFC normalization, spelling standardization, and Arabic/Devanagari diacritic handling | **Implemented** |
-| **Script Detection** | Automatic identification of Perso-Arabic, Devanagari, and Latin/Roman scripts | **Implemented** |
-| **Transliteration & Romanization** | Bidirectional mapping between Perso-Arabic, Devanagari, and Academic/IPA Roman schemes | **Implemented** |
-| **Grammar Knowledge Base** | 18 documented linguistic rules with educational explanations and sentence diagnostics | **Implemented** |
-| **Morphology & Lemmatizer** | Affix detection, rule traceability, canonical lemmatization, and paradigm generation | **Implemented** |
-| **Dataset Management** | Schema validation, multi-format export/import (JSON, JSONL, CSV) with conflict resolution | **Implemented** |
-| **Scalable SQLite / FTS5** | High-throughput indexed storage capable of holding 200,000+ community words | **Implemented** |
-| **Cultural Knowledge** | Catalog of traditional proverbs (*Akhan*), idioms, and pastoral transhumance terminology | **Implemented** |
-| **Phrase Translation** | Authenticated phrasebook translation with explicit status reporting and zero hallucination | **Implemented** |
-| **CLI (`gojri`)** | Full command-line interface with human-readable and `--json` machine-readable outputs | **Implemented** |
+| **Universal Search** | Cross-domain search spanning dictionary, books, epics, songs, poetry, stories, and culture | **Implemented** |
+| **Numerical System** | 0–100 cardinal numbers, word parsing, and gendered ordinals (*pehlo/pehlī*) across 3 scripts | **Implemented** |
+| **Phonetics & Audio Metadata** | Rule/lexicon IPA phonetics and external audio metadata schemas/registry (no bundled audio files or STT/TTS) | **Metadata Only** |
+| **Contributors & Verification** | In-memory 5-stage submission lifecycle with role checks and audit log (`verification`, `contributors`) | **Runtime Only** |
+| **Dataset Tools** | Schema validation (`validate`), JSON/JSONL/CSV `export_file`, and dry-run validation/conflict `import_file` | **Implemented** |
+| **Verified Translation** | 25 parallel phrases + single-word dictionary fallback across Gojri, English, Hindi, and Urdu | **Implemented** |
+| **Dual CLI (`gojri` / `gojrilang`)** | Full CLI with human-readable and `--json` outputs across all major subsystems | **Implemented** |
 
 ---
 
@@ -479,18 +471,87 @@ count = db.import_from_csv("fieldwork_words.csv", default_source="Fieldwork 2026
 print(f"Imported {count} words.")
 ```
 
+### 14. Epics, Songs, Poetry, Folktales, Folklore & Historical Knowledge
+
+```python
+import gojrilang
+
+# Epics (Gojri Ramayana & Mahabharata passages)
+chapter = gojrilang.get_epic_chapter("gojri_ramayana", 1)
+print(chapter.title, len(chapter.verses))
+epic_hits = gojrilang.search_epics("Janak")
+
+# Traditional Songs Archive & Lyrics
+songs = gojrilang.list_songs(category="chhaint")
+lyrics = gojrilang.get_song_lyrics("SONG_CHHAINT_01", script="roman")
+lyric_hits = gojrilang.search_lyrics("snow")
+
+# Classical Poetry & Oral Folktales
+poems = gojrilang.list_poems()
+poem = gojrilang.get_poem("poem_larvi_tauheed")
+stories = gojrilang.list_stories()
+story = gojrilang.get_story("story_sohni_mahiwal")
+
+# Riddles (Pahaṇḍi), Pastoral Customs & Historical Heritage
+folklore_hits = gojrilang.search_folklore("Bahak")
+hist_hits = gojrilang.search_historical_knowledge("Panjal")
+```
+
+### 15. Computational NLP, Corpus Analytics & Universal Search
+
+```python
+import gojrilang
+
+# Tokenization, sentence splitting, POS tagging, spell check, and language ID
+tokens = gojrilang.tokenize("اساں بکریاں چاریاں۔")
+tagged = gojrilang.pos_tag("اساں بکریاں چاریاں۔")
+spell = gojrilang.spell_check("پانیک")
+lang = gojrilang.detect_language("اساں دھار تے چھوں")
+
+# Corpus metrics & KWIC concordance
+stats = gojrilang.get_corpus_statistics()
+kwic = gojrilang.concordance("باہک", window=3)
+
+# Cross-domain universal search
+all_hits = gojrilang.universal_search("water", limit_per_domain=3)
+```
+
+### 16. Verification Workflow, Contributors & Audio Metadata
+
+```python
+import gojrilang
+
+# Inspect registered contributors & audio metadata
+contributors = gojrilang.list_contributors()
+recordings = gojrilang.list_audio_recordings()
+
+# Submit and review an entry in runtime workflow
+sub = gojrilang.submit_entry(
+    item_type="word",
+    data={"word": "مکھݨ", "meaning_en": "butter"},
+    contributor_id="CONTRIB_COMMUNITY_01",
+    source_citation="Pir Panjal Field Notes",
+)
+reviewed = gojrilang.review_submission(
+    sub.submission_id,
+    reviewer_id="CONTRIB_JKAACL_01",
+    new_status="verified",
+    comments="Confirmed in JKAACL archive",
+)
+```
+
 ---
 
 ## Command-Line Interface (`gojri`)
 
-The toolkit installs the `gojri` CLI executable:
+The toolkit installs both `gojri` and `gojrilang` CLI executables:
 
 ```bash
 # Dictionary lookup & fuzzy search
 gojri lookup "گھوڑو"
 gojri lookup "ghoṛo" --json
 gojri search "horse" --language english
-gojri search "water" --limit 5
+gojri dictionary lookup "گھوڑو"
 
 # Text normalization & transliteration
 gojri normalize "  پاݨی   پیو  "
@@ -513,35 +574,39 @@ gojri dialects list
 gojri dialects show jk_poonchi
 gojri dialects compare "water"
 
-# Historical literature corpus
+# Literature, epics, songs & folklore
 gojri books list
-gojri books show grierson_1908_lsi
-gojri books read grierson_1908_lsi 1
-gojri books search "prodigal"
+gojri literature list
+gojri epics list
+gojri epics search "Janak"
+gojri songs list --category chhaint
+gojri songs lyrics SONG_CHHAINT_01
+gojri folklore riddles
+gojri folklore search "Bahak"
 
-# Numerical counting & ordinals (0–100)
+# Corpus analytics & NLP
+gojri corpus statistics
+gojri corpus concordance "باہک"
+gojri nlp tokenize "اساں بکریاں چاریاں۔"
+gojri nlp pos "اساں بکریاں چاریاں۔"
+gojri nlp spell "پانی"
+
+# Numerical counting, pronunciation & datasets
 gojri numbers to-words 20
-gojri numbers to-words 50 --script perso-arabic
 gojri numbers parse "vīh"
 gojri numbers ordinal 1 --gender feminine
-
-# Pronunciation & phonetics
 gojri pronunciation show "گھوڑو"
-
-# Dataset management
 gojri dataset validate "my_data.json"
 gojri dataset export "export.csv" --dataset dictionary --format csv
+gojri export-corpus "./exported_corpus"
 
-# Cultural heritage, traditional songs & translation
+# Cultural heritage, translation & SQLite database
 gojri culture list
 gojri culture songs
-gojri culture search "alghoza"
 gojri translate "تسی کس طرح چھو؟" --from gojri --to english
-
-# Scalable SQLite database operations
 gojri db build
 gojri db stats
-
+```
 ---
 
 ## Supported Scripts & Orthographic Standards
@@ -589,18 +654,19 @@ pytest
 
 ---
 
-## Roadmap
+## Roadmap & Current Limitations
 
-- [x] Multilingual dictionary lookup with diacritic normalization
+- [x] 225 verified multilingual dictionary headwords with diacritic normalization
 - [x] Validated transliteration between Perso-Arabic, Devanagari, and Roman
-- [x] Descriptive grammar engine and split-ergativity diagnostics
-- [x] Evidence-based morphological paradigm generator
-- [x] Oral heritage, proverbs, and pastoral terminology catalog
-- [x] Verified phrase translation with explicit confidence reporting
-- [x] Command-line interface (`gojri`)
-- [ ] Expansion of verified dictionary entries via academic community review
-- [ ] Audio pronunciation metadata integration
-- [ ] Dialect-specific morphological paradigm extensions (Himachal / Hazara)
+- [x] Descriptive grammar engine (20 rules across 13 categories) and split-ergativity diagnostics
+- [x] Evidence-based morphological paradigm generator (noun & habitual/future verb slots)
+- [x] Oral heritage, proverbs, songs archive, riddles, poetry, and curated epic passages
+- [x] Verified phrasebook translation (25 phrases + lexical fallback) with zero hallucination
+- [x] Scalable SQLite / FTS5 storage (`GojriLexiconDB`) and dual CLI (`gojri` / `gojrilang`)
+- [ ] Full multi-thousand-verse epic editions (currently curated Kanda/Parva passages)
+- [ ] Bundled audio files and trained STT/TTS models (currently metadata & alignment schemas only)
+- [ ] Persistent backend for `verification`/`contributors` workflows (currently runtime in-memory)
+- [ ] Documented past/imperative verb paradigm generators & dialect-specific extensions
 
 ---
 

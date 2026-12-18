@@ -325,6 +325,25 @@ def validate(
                 errors.append(f"Record #{idx} has empty 'word'.")
             if not rec.get("meaning_en") and not rec.get("meaning_ur") and not rec.get("meaning_hi"):
                 warnings.append(f"Record #{idx} (id={rec_id}) has no English, Urdu, or Hindi meaning.")
+    elif dataset_type in ("grammar", "culture", "phrases", "translation"):
+        required_map = {
+            "grammar": {"id", "category", "name", "description"},
+            "culture": {"id", "category", "text"},
+            "phrases": {"id", "gojri", "english"},
+            "translation": {"id", "gojri", "english"},
+        }
+        req_fields = required_map[dataset_type]
+        for idx, rec in enumerate(records):
+            rec_id = rec.get("id")
+            if not rec_id:
+                errors.append(f"Record #{idx} is missing 'id'.")
+            elif rec_id in seen_ids:
+                errors.append(f"Duplicate record id '{rec_id}' at record #{idx}.")
+            else:
+                seen_ids.add(rec_id)
+            missing = req_fields - rec.keys()
+            if missing:
+                errors.append(f"Record #{idx} (id={rec_id or 'unknown'}) is missing fields: {missing}")
 
     return ValidationReport(
         is_valid=len(errors) == 0,

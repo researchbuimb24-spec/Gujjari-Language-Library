@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -72,18 +73,50 @@ class GojriLexiconDB:
                     CREATE INDEX IF NOT EXISTS idx_entries_dialect ON entries(dialect)
                 """)
 
-                # Initialize standalone FTS5 virtual table
+                # Initialize external-content FTS5 virtual table + triggers (O(1) row sync)
                 try:
+                    existing_fts = cursor.execute(
+                        "SELECT sql FROM sqlite_master WHERE type='table' AND name='entries_fts'"
+                    ).fetchone()
+                    needs_fts_recreate = bool(
+                        existing_fts and "entry_id" in (existing_fts[0] or "")
+                    )
+                    if needs_fts_recreate:
+                        cursor.execute("DROP TABLE IF EXISTS entries_fts")
+
                     cursor.execute("""
                         CREATE VIRTUAL TABLE IF NOT EXISTS entries_fts USING fts5(
-                            entry_id UNINDEXED,
                             word,
                             word_roman,
                             meaning_en,
                             meaning_hi,
-                            meaning_ur
+                            meaning_ur,
+                            content='entries',
+                            content_rowid='rowid'
                         )
                     """)
+                    cursor.execute("""
+                        CREATE TRIGGER IF NOT EXISTS entries_ai AFTER INSERT ON entries BEGIN
+                            INSERT INTO entries_fts(rowid, word, word_roman, meaning_en, meaning_hi, meaning_ur)
+                            VALUES (new.rowid, new.word, new.word_roman, new.meaning_en, new.meaning_hi, new.meaning_ur);
+                        END
+                    """)
+                    cursor.execute("""
+                        CREATE TRIGGER IF NOT EXISTS entries_ad AFTER DELETE ON entries BEGIN
+                            INSERT INTO entries_fts(entries_fts, rowid, word, word_roman, meaning_en, meaning_hi, meaning_ur)
+                            VALUES ('delete', old.rowid, old.word, old.word_roman, old.meaning_en, old.meaning_hi, old.meaning_ur);
+                        END
+                    """)
+                    cursor.execute("""
+                        CREATE TRIGGER IF NOT EXISTS entries_au AFTER UPDATE ON entries BEGIN
+                            INSERT INTO entries_fts(entries_fts, rowid, word, word_roman, meaning_en, meaning_hi, meaning_ur)
+                            VALUES ('delete', old.rowid, old.word, old.word_roman, old.meaning_en, old.meaning_hi, old.meaning_ur);
+                            INSERT INTO entries_fts(rowid, word, word_roman, meaning_en, meaning_hi, meaning_ur)
+                            VALUES (new.rowid, new.word, new.word_roman, new.meaning_en, new.meaning_hi, new.meaning_ur);
+                        END
+                    """)
+                    if needs_fts_recreate:
+                        cursor.execute("INSERT INTO entries_fts(entries_fts) VALUES('rebuild')")
                 except sqlite3.OperationalError:
                     pass
         finally:
@@ -116,7 +149,6 @@ class GojriLexiconDB:
             return 0
 
         rows: List[Tuple[Any, ...]] = []
-        fts_rows: List[Tuple[Any, ...]] = []
 
         for e in entries:
             if isinstance(e, DictionaryEntry):
@@ -134,6 +166,8 @@ class GojriLexiconDB:
             m_ur = d.get("meaning_ur", "")
 
             ex = d.get("example_sentence")
+            if not ex and isinstance(d.get("example_sentences"), list) and d["example_sentences"]:
+                ex = d["example_sentences"][0]
             ex_json = json.dumps(ex, ensure_ascii=False) if ex else None
 
             rows.append((
@@ -155,15 +189,6 @@ class GojriLexiconDB:
                 d.get("notes"),
             ))
 
-            fts_rows.append((
-                entry_id,
-                word,
-                word_rom,
-                m_en,
-                m_hi,
-                m_ur,
-            ))
-
         conn = self._get_connection()
         try:
             with conn:
@@ -176,18 +201,6 @@ class GojriLexiconDB:
                         example_json, notes
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, rows)
-
-                try:
-                    cursor.executemany(
-                        "DELETE FROM entries_fts WHERE entry_id = ?",
-                        [(r[0],) for r in fts_rows],
-                    )
-                    cursor.executemany("""
-                        INSERT INTO entries_fts(entry_id, word, word_roman, meaning_en, meaning_hi, meaning_ur)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, fts_rows)
-                except sqlite3.OperationalError:
-                    pass
             return len(rows)
         finally:
             conn.close()
@@ -278,6 +291,36 @@ class GojriLexiconDB:
         try:
             cursor = conn.cursor()
             lang_clean = language.strip().lower()
+
+            # Try fast FTS5 inverted-index search first when query has valid tokens
+            tokens = re.findall(r"[\w\u0600-\u08FF\u0900-\u097F]+", q)
+            if tokens:
+                token_expr = " ".join(f'"{t}"*' for t in tokens)
+                col_prefix_map = {
+                    "english": "meaning_en : ",
+                    "en": "meaning_en : ",
+                    "hindi": "meaning_hi : ",
+                    "hi": "meaning_hi : ",
+                    "urdu": "meaning_ur : ",
+                    "ur": "meaning_ur : ",
+                    "gojri": "{word word_roman} : ",
+                }
+                fts_query = col_prefix_map.get(lang_clean, "") + token_expr
+                try:
+                    cursor.execute(
+                        """
+                        SELECT e.* FROM entries e
+                        JOIN entries_fts f ON e.rowid = f.rowid
+                        WHERE entries_fts MATCH ?
+                        LIMIT ?
+                        """,
+                        (fts_query, limit),
+                    )
+                    fts_matches = cursor.fetchall()
+                    if fts_matches:
+                        return [self._row_to_entry(row) for row in fts_matches]
+                except sqlite3.OperationalError:
+                    pass
 
             if lang_clean in ("english", "en"):
                 cursor.execute(

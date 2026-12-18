@@ -302,14 +302,16 @@ class _GrammarNamespace:
         forms = generate_forms(verb_root, category="regular_verb", dialect=dialect)
         if tense:
             tense_clean = tense.strip().lower()
-            if "past" in tense_clean:
-                return forms.get("past_participle_masc_sg", forms.get("infinitive", ""))
-            elif "present" in tense_clean:
-                return forms.get("present_habitual_masc_sg", forms.get("infinitive", ""))
+            if "present" in tense_clean or "habitual" in tense_clean:
+                return forms.get("habitual_masc_sg", forms.get("infinitive", ""))
             elif "future" in tense_clean:
                 return forms.get("future_masc_sg", forms.get("infinitive", ""))
-            elif "imperative" in tense_clean:
-                return forms.get("imperative_singular", forms.get("infinitive", ""))
+            elif "infinitive" in tense_clean:
+                return forms.get("infinitive", "")
+            raise GojriLangError(
+                f"Tense '{tense}' is not yet documented in the regular_verb paradigm generator. "
+                "Supported tenses: 'present', 'habitual', 'future', 'infinitive' (or omit tense for all slots)."
+            )
         return forms
 
     def list_rules(self, category: Optional[str] = None, status: Optional[str] = None) -> List[GrammarRule]:
